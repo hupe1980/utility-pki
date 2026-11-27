@@ -1,0 +1,37 @@
+[package]
+name = "utility-pki"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "TLS and certificate profiles for utility protocols (IEC 62351-3, BSI TR-03116-3, OCPP, EEBUS SHIP) as checkable data: one policy, many protocol stacks"
+homepage = "https://hupe1980.github.io/utility-pki/"
+documentation = "https://docs.rs/utility-pki"
+repository = "https://github.com/hupe1980/utility-pki"
+license = "MIT OR Apache-2.0"
+keywords = ["tls", "iec62351", "pki", "energy", "smart-meter"]
+categories = ["cryptography", "network-programming", "no-std"]
+include = ["/src", "/examples", "/README.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+
+# No dependencies, on purpose (D-001). The profiles are data and the check is pure.
+# Adapters that turn a profile into a rustls configuration, or read a peer certificate,
+# come behind opt-in features (ROADMAP M2/M3).
+[dependencies]
+
+[features]
+default = ["std"]
+# `std` adds `std::error::Error` and nothing else.
+std = []
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[[example]]
+name = "profiles"   # print every profile and check a session against each
+path = "examples/profiles.rs"
+required-features = ["std"]

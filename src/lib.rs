@@ -1,0 +1,29 @@
+#![no_std]
+#![forbid(unsafe_code)]
+#![deny(missing_docs)]
+#![deny(
+    clippy::panic,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::todo,
+    clippy::unimplemented,
+    clippy::indexing_slicing,
+    clippy::exit
+)]
+#![warn(clippy::pedantic)]
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::panic, clippy::expect_used, clippy::indexing_slicing))]
+#![allow(clippy::module_name_repetitions, clippy::must_use_candidate, clippy::doc_markdown)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+#![doc = include_str!("../README.md")]
+
+#[cfg(feature = "std")]
+extern crate std;
+
+pub mod check;
+pub mod ids;
+pub mod profile;
+pub mod profiles;
+
+pub use check::{Report, Session, Violation};
+pub use ids::{CipherSuite, NamedGroup, SignatureScheme, TlsVersion};
+pub use profile::{KeyRule, Profile, PublicKey, Revocation, Status, Trust};
