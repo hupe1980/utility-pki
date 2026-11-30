@@ -25,8 +25,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --all-features
       - run: cargo test --no-default-features --lib
-      - name: the example runs, not only compiles
-        run: cargo run --example profiles
+      - name: the examples run, not only compile
+        run: |
+          cargo run --example profiles
+          cargo run --example openssl
+          cargo run --features x509 --example certificate
 
   # The claim that matters for firmware: the core builds with no allocator and no std.
   no_std:
@@ -42,6 +45,7 @@ jobs:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --target ${{ matrix.target }} --no-default-features
+      - run: cargo build --target ${{ matrix.target }} --no-default-features --features x509
 
   lint:
     runs-on: ubuntu-latest
@@ -79,7 +83,7 @@ jobs:
       - name: scan for panic symbols
         run: |
           set -euo pipefail
-          CARGO_PROFILE_RELEASE_LTO=false cargo build --release --target thumbv7em-none-eabihf --no-default-features
+          CARGO_PROFILE_RELEASE_LTO=false cargo build --release --target thumbv7em-none-eabihf --no-default-features --features x509
           lib=$(find target/thumbv7em-none-eabihf/release -name 'libutility_pki*.rlib' | head -1)
           file "$lib" | grep -q 'ar archive' || { echo "::error::$lib is not object code"; exit 1; }
           if nm "$lib" 2>/dev/null | grep -E 'core[0-9]+panicking|panic_fmt'; then
@@ -91,6 +95,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
+      # THREAT_MODEL.md SR-011: no runtime dependency, with any feature.
+      - name: no runtime dependencies
+        run: |
+          set -euo pipefail
+          deps=$(cargo tree -e normal --all-features --prefix none | sort -u | grep -v '^utility-pki ' || true)
+          if [ -n "$deps" ]; then echo "::error::runtime dependencies: $deps"; exit 1; fi
+
+  # THREAT_MODEL.md SR-001: the DER reader under coverage-guided fuzzing. Short in CI;
+  # `just fuzz` runs 10 minutes.
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz
+      - run: cargo install cargo-fuzz --locked
+      - run: cd fuzz && cargo fuzz run certificate -- -max_total_time=120
 
   site:
     runs-on: ubuntu-latest

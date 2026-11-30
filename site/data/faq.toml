@@ -1,0 +1,25 @@
+# The landing page FAQ: rendered as HTML and as schema.org FAQPage from this one file.
+
+[[faq]]
+q = "Which TLS cipher suites does BDEW AS4 require?"
+a = "All four ECDHE-ECDSA suites of BSI TR-03116-3 for TLS 1.2 (AES-128/256 in CBC and GCM) and all three TLS 1.3 suites (TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_CCM_SHA256). The AS4-Profil 1.2 makes every suite the TR recommends mandatory. Groups are brainpoolP256r1, brainpoolP384r1 and secp256r1; certificates are ECDSA on brainpoolP256r1 from the SM-PKI; mutual TLS and SNI are required."
+
+[[faq]]
+q = "Can rustls be used for BDEW AS4 or TR-03116-3?"
+a = "No. Both require a CBC suite in TLS 1.2 and Brainpool curves, and BDEW AS4 also requires AES-CCM in TLS 1.3. rustls offers none of these. OpenSSL 3.2 or later supports all of them; utility-pki exports the matching OpenSSL configuration."
+
+[[faq]]
+q = "Does IEC 62443 define TLS cipher suites?"
+a = "No. IEC 62443-4-2 CR 4.3 asks for internationally recognized and proven cryptography and leaves the choice to the integrator. utility-pki ships BSI TR-02102-2, a common European baseline for that choice, and shows how to add the security-level requirements such as mutual authentication and revocation checking."
+
+[[faq]]
+q = "What does the certificate check verify?"
+a = "For the SM-PKI TLS certificate: key on brainpoolP256r1, issuer signature algorithm, exactly the extensions TR-03109-4 lists with the right criticality, KeyUsage, ExtendedKeyUsage, cA = FALSE, no wildcards, at most 20 DNS names, and O = SM-PKI-DE. For AS4 additionally: the MP-ID in exactly one OU, exactly one endpoint URI, the .EMT.MAK common name, and at most two years of validity."
+
+[[faq]]
+q = "Does utility-pki do TLS or validate certificate chains?"
+a = "No. Your TLS library negotiates and your PKI stack verifies signatures, chains and CRLs. utility-pki judges the configuration, the negotiated session and the certificate content against the standard, and tells you exactly which rule is broken."
+
+[[faq]]
+q = "Is a passing check a certification?"
+a = "No. Every rule is taken from the primary text and cites its table, but a passing check is evidence for your own conformity assessment, not a certificate from the BSI, the BDEW or a test lab."

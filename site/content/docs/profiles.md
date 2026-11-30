@@ -1,88 +1,80 @@
 +++
-title = "The profiles"
-description = "Versions, cipher suites, groups, certificate keys, trust and revocation for each utility TLS profile."
-weight = 20
+title = "TLS profiles"
+description = "Every TLS rule of BDEW AS4, BSI TR-03116-3 and BSI TR-02102-2: versions, cipher suites, groups, signature schemes and extensions, each with its table."
+weight = 30
+[extra]
+seo_title = "BDEW AS4 and BSI TR-03116-3 TLS cipher suites"
 +++
 
-Every profile below is **transcribed** from the Open Utility Stack crate that implements
-it today; see [Status](@/docs/status.md). An empty list means the profile does not
-restrict that item.
+**MUST** items are `required` in the profile; **SHOULD** and **MAY** items are
+`optional`. An item in neither list is not allowed. The certificate rules are on
+[Certificates](@/docs/certificates.md).
 
-## EEBUS SHIP (`EEBUS_SHIP`)
+## BDEW AS4 (`BDEW_AS4`)
 
-Device-to-device energy management: heat pumps, wallboxes, home energy managers.
+AS4 takes every TLS rule from TR-03116-3 and changes these:
 
-| | |
-|---|---|
-| Versions | TLS 1.2 |
-| Suites | ECDHE-ECDSA with AES-128-CBC-SHA256 (mandatory, §9.4), AES-128-GCM, AES-256-GCM, ChaCha20-Poly1305 |
-| Groups | secp256r1 (mandatory, §9.3), brainpoolP256r1, brainpoolP384r1 |
-| Peer keys | ECDSA P-256 |
-| Trust | pinned SKI of a self-signed certificate; mutual |
-| Notes | CCM_8 SHOULD NOT be used; no renegotiation or compression; records ≤ 1024 bytes |
-
-## IEC 62351-3 (`IEC_62351_3`)
-
-TLS for TCP-based SCADA: IEC 60870-5-104 (port 19998) and IEC 61850 MMS (port 3782).
-
-| | |
-|---|---|
-| Versions | TLS 1.2, 1.3 |
-| Suites | TLS 1.3 AES-GCM and ChaCha20; TLS 1.2 ECDHE-ECDSA and ECDHE-RSA with AES-GCM |
-| Trust | CA chain; mutual |
-| Notes | an AEAD subset of the standard's lists; renegotiation for key renewal is specified |
-
-## IEEE 2030.5 / CSIP (`IEEE_2030_5`)
-
-DER communication (inverters, batteries) in the US and Australia.
-
-| | |
-|---|---|
-| Versions | TLS 1.2 |
-| Suites | ECDHE-ECDSA-AES128-CCM_8 only (§6.7) |
-| Groups, signatures, keys | P-256, ECDSA-SHA256 |
-| Trust | CA chain; mutual |
-| Notes | device certificates never expire (notAfter 99991231235959Z) |
+| Rule | AS4 | Source |
+|---|---|---|
+| Cipher suites | every suite TR-03116-3 *recommends* becomes MUST: 4 for TLS 1.2, 3 for TLS 1.3 | AS4-Profil 2.2.6.1 |
+| Client authentication | REQUIRED, wherever TLS terminates | AS4-Profil 2.2.6.1 |
+| SNI | MUST be supported and used | RzÜ AS4 Kap. 3 |
+| Revocation | CRL only; a CRL unreachable for 3 days means distrust its CA | RzÜ 5.4, CP 4.9 |
+| Key pairs | separate EC key pairs for TLS, signature and encryption | AS4-Profil 2.3.4.4 |
 
 ## BSI TR-03116-3 (`BSI_TR_03116_3`)
 
-TLS in the German energy sector.
+TLS between SM-PKI participants in the WAN and in market communication (Stand 2025,
+chapter 4).
 
-| | |
-|---|---|
-| Versions | TLS 1.2, 1.3 |
-| Suites | ECDHE-ECDSA with AES-128/256-GCM and AES-128/256-CBC; TLS 1.3 AES-128/256-GCM |
-| Groups | brainpoolP256r1/384r1/512r1, secp256r1, secp384r1; Brainpool TLS 1.3 groups |
-| Signatures | ECDSA only, no RSA or EdDSA |
-| Trust | CA chain; mutual |
+| | MUST | SHOULD | Table |
+|---|---|---|---|
+| Versions | TLS 1.2 | TLS 1.3 | §4.1.2 |
+| TLS 1.2 suites | ECDHE-ECDSA AES-128-CBC-SHA256, AES-128-GCM-SHA256 | AES-256-CBC-SHA384, AES-256-GCM-SHA384 | 7, 8 |
+| TLS 1.2 curves | secp256r1, brainpoolP256r1, brainpoolP384r1 | brainpoolP512r1, secp384r1 | 7, 8 |
+| TLS 1.2 signatures | ECDSA with SHA-256, SHA-384, SHA-512 | — | 9 |
+| TLS 1.3 suites | AES-128-GCM-SHA256 | AES-256-GCM-SHA384, AES-128-CCM-SHA256 | 11, 12 |
+| TLS 1.3 groups | brainpoolP256r1tls13, brainpoolP384r1tls13, secp256r1 | brainpoolP512r1tls13, secp384r1 | 13, 14 |
+| TLS 1.3 signatures | ECDSA brainpool ×3, secp256r1, secp384r1 | — | 15 |
+| TLS 1.3 certificate signatures | ECDSA brainpool ×3 | — | 16 |
+| Mutual TLS | yes | | §4.1.1 |
+| Session lifetime | ≤ 48 h, resumptions included | | §4.1.2 |
+| Encrypt-then-MAC | MUST from 2025, or a GCM suite | | §4.2.2.2 |
+| Extended Master Secret | | SHOULD | §4.2.2.2 |
+| Renegotiation, 0-RTT | MUST NOT | | §4.1.2, §4.3 |
 
-## BDEW AS4 / SM-PKI (`BDEW_AS4_SM_PKI`)
+Anything not in these tables MUST NOT be supported (§4.2.1, §4.3.1).
 
-Market communication between German energy market participants.
+## BSI TR-02102-2 (`BSI_TR_02102_2`)
 
-| | |
-|---|---|
-| Crypto | as TR-03116-3 |
-| Peer keys | ECDSA brainpoolP256r1 |
-| Trust | the SM-PKI root only; no wildcards; mutual |
-| Revocation | required: CRL distribution point, three-day rule |
+The German federal recommendation for TLS at a 120-bit security level (version 2026-01).
+It recommends and does not mandate, so every item is `optional`. It is also the
+crypto baseline for [IEC 62443](@/docs/iec-62443.md).
 
-## OCPP security profiles 2 and 3 (`OCPP_SECURITY_PROFILE_2`, `_3`)
+| | Recommended | Table |
+|---|---|---|
+| Versions | TLS 1.3 (preferred, 2032+), TLS 1.2 (to 2031) | 2 |
+| TLS 1.2 suites | ECDHE-ECDSA and ECDHE-RSA with AES-GCM, CCM and CBC; DHE-RSA (to 2029) | 3 |
+| TLS 1.2 groups | secp256/384/521r1, brainpoolP256/384/512r1, ffdhe3072/4096 (to 2029) | 6 |
+| TLS 1.2 signatures | ECDSA with SHA-2; RSA-PSS | 7, 8, 11 |
+| TLS 1.3 suites | AES-128-GCM, AES-256-GCM, AES-128-CCM (no ChaCha20) | 13 |
+| TLS 1.3 groups | secp256/384/521r1, brainpool…tls13, ffdhe3072/4096 (no X25519) | 10 |
+| TLS 1.3 signatures | ECDSA (NIST, Brainpool), RSA-PSS | 11, 12 |
+| Keys | ECDSA ≥ 250 bit, RSA ≥ 3000 bit | 14 |
+| Certificate signatures | ECDSA with SHA-2, RSA-PSS with SHA-2 | 12 |
+| Encrypt-then-MAC | required with CBC suites | notes to 3 |
+| 0-RTT | SHOULD NOT | §3.4.1 |
 
-Charging station to backend.
+The profile leaves out three groups of entries:
 
-| | |
-|---|---|
-| Versions | TLS 1.2, 1.3 |
-| Suites | not restricted here (the TLS library's safe defaults) |
-| Trust | CA chain; profile 3 adds client certificates (CN = station identity) |
-| Notes | Basic auth password 16–40 characters (profile 2); no wildcard server certificates |
+- entries recommended only up to 2025 or 2026: `rsa_pkcs1`, static (EC)DH,
+  `RSA_PSK`, `psk_ke`;
+- DSA and `TLS_DHE_DSS`, which are not in FIPS 186-5;
+- the PSK suites of Tab. 5, which are not certificate-based.
 
-## OpenADR 3 (`OPENADR_3`)
+## Notes on reading the tables
 
-Demand response over HTTPS.
-
-| | |
-|---|---|
-| Versions | TLS 1.2, 1.3 |
-| Authentication | bearer token; client certificates optional |
+- **TLS 1.2 signature codes.** In TLS 1.2, `ecdsa_secp256r1_sha256` (0x0403) means "ECDSA
+  with SHA-256" on any curve. Only TLS 1.3 binds the code to a curve.
+- **Two code points per Brainpool curve.** Group 26 (TLS 1.2) and group 31 (TLS 1.3) are
+  the same curve. A session that uses the wrong one for its version is a violation.

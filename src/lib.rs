@@ -19,11 +19,18 @@
 #[cfg(feature = "std")]
 extern crate std;
 
+pub mod cert;
 pub mod check;
 pub mod ids;
+pub mod openssl;
 pub mod profile;
 pub mod profiles;
+#[cfg(feature = "x509")]
+#[cfg_attr(docsrs, doc(cfg(feature = "x509")))]
+pub mod x509;
 
-pub use check::{Report, Session, Violation};
+pub use cert::{CertRules, CertSignature, ExtendedKeyUsage, Extension, KeyUsage, SanRules, SubjectRules};
+pub use check::{Finding, Item, Offer, Report, Session, Violation};
 pub use ids::{CipherSuite, NamedGroup, SignatureScheme, TlsVersion};
-pub use profile::{KeyRule, Profile, PublicKey, Revocation, Status, Trust};
+pub use openssl::{OpensslConfig, Unsupported};
+pub use profile::{Allowed, Curve, KeyRule, Level, Profile, PublicKey, Revocation, VersionRules};

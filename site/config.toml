@@ -1,16 +1,20 @@
 base_url = "https://hupe1980.github.io/utility-pki"
 title = "utility-pki"
-description = "TLS and certificate profiles for utility protocols (IEC 62351-3, BSI TR-03116-3, OCPP, EEBUS SHIP, IEEE 2030.5) as checkable data, in Rust."
+description = "BDEW AS4, BSI TR-03116-3 and BSI TR-02102-2 as Rust data: check TLS sessions, SM-PKI certificates and OpenSSL configurations against the primary texts."
 default_language = "en"
 author = "hupe1980"
 
 compile_sass = false
 build_search_index = false
 generate_feeds = false
+generate_sitemap = true
+generate_robots_txt = true
 minify_html = true
 
 [link_checker]
 internal_level = "error"
+# Not published yet; checked again after the first release.
+skip_prefixes = ["https://docs.rs/utility-pki", "https://crates.io/crates/utility-pki", "https://github.com/hupe1980/utility-pki/"]
 
 [markdown]
 insert_anchor_links = "heading"
@@ -28,3 +32,6 @@ crate_name = "utility-pki"
 crates_io = "https://crates.io/crates/utility-pki"
 docs_rs = "https://docs.rs/utility-pki"
 license = "MIT OR Apache-2.0"
+tagline = "Energy-sector TLS profiles for Rust"
+keywords = "BDEW AS4, BSI TR-03116-3, BSI TR-02102-2, TR-03109-4, SM-PKI, Smart Metering PKI, Marktkommunikation, Smart-Meter-Gateway, IEC 62443, TLS, X.509, OpenSSL, Brainpool, Rust, no_std"
+og_image = "og.png"

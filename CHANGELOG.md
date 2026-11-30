@@ -6,14 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-30
+
+First release.
+
 ### Added
 
+- Profiles, taken table by table from the primary texts:
+  - `BDEW_AS4`: AS4-Profil 1.2, RzÜ AS4 2.6, TR-03109-4 1.2.1 and CP SM-PKI 1.1.2;
+  - `BSI_TR_03116_3`: Stand 2025;
+  - `BSI_TR_02102_2`: 2026-01.
+- `Profile` with per-version `VersionRules`, required and optional items (`Allowed`),
+  RFC 2119 levels for TLS extensions (`Level`), and certificate rules (`CertRules`).
+- `Profile::check` for a negotiated `Session`, and `Profile::audit` for a configured
+  `Offer`. `audit` is version-aware, including `NotAllowedWith`.
+- `Profile::openssl` exports an `openssl.cnf` section, with every name verified against
+  OpenSSL.
+- `x509` feature: `Certificate::from_der`, a strict DER reader with no dependency and no
+  allocator, and `Profile::check_certificate`.
 - IANA identifiers: `TlsVersion`, `CipherSuite`, `NamedGroup`, `SignatureScheme`.
-- `Profile` with source, `Status`, versions, suites, groups, signature schemes, peer key
-  rules, mutual authentication, `Trust`, `Revocation` and notes.
-- `Profile::check` against a negotiated `Session`, returning every `Violation`;
-  `Profile::common_suites`; `Profile::suites_for`.
-- Profiles transcribed from the Open Utility Stack crates: EEBUS SHIP, IEC 62351-3
-  (AEAD subset), IEEE 2030.5, BSI TR-03116-3, BDEW AS4 / SM-PKI, OCPP security
-  profiles 2 and 3, OpenADR 3.
-- Example `profiles`.
+- Examples `profiles`, `openssl` and `certificate`.
+
+[Unreleased]: https://github.com/hupe1980/utility-pki/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/hupe1980/utility-pki/releases/tag/v0.1.0

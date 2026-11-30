@@ -1,10 +1,12 @@
 ```rust
-use utility_pki::profiles::EEBUS_SHIP;
+use utility_pki::profiles::BDEW_AS4;
+use utility_pki::x509::Certificate;
 
-let report = EEBUS_SHIP.check(&session);
-for v in report.violations() {
-    // "TLS 1.3 is not allowed"
-    // "mutual authentication is required"
+let cert = Certificate::from_der(&der)?;
+for v in BDEW_AS4.check_certificate(&cert).violations() {
     eprintln!("{v}");
 }
+// 2 URIs in SubjectAltName, exactly 1 required (the AS4 endpoint)
+// organisation (O) "SM-Test-PKI-DE", "SM-PKI-DE" required
+// extension CertificatePolicies must not be critical
 ```

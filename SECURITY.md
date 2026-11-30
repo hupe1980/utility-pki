@@ -1,7 +1,14 @@
 # Security policy
 
-utility-pki decides whether a TLS session or certificate is acceptable for a regulated utility protocol.
-A profile that accepts what its standard forbids, or a check that can be bypassed, is a security bug.
+utility-pki decides whether a TLS configuration, session or certificate is acceptable under
+BDEW AS4, BSI TR-03116-3 or BSI TR-02102-2. Each of these is a security bug:
+
+- a profile that accepts what its standard forbids;
+- a check that can be bypassed;
+- input that makes the DER reader panic or misread a certificate;
+- an OpenSSL export that weakens a configuration.
+
+The [threat model](THREAT_MODEL.md) lists the requirements these rest on.
 
 ## Reporting
 

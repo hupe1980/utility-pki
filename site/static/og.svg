@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1e24"/>
+      <stop offset="1" stop-color="#3b1408"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <rect x="80" y="86" width="72" height="72" rx="16" fill="#ea580c"/>
+  <path d="M121 98 99 128h13l-4 22 23-31h-13z" fill="#fff"/>
+  <text x="176" y="138" font-family="Menlo, monospace" font-size="44" font-weight="700" fill="#fff">utility-pki</text>
+  <text x="80" y="290" font-family="Helvetica, Arial, sans-serif" font-size="66" font-weight="700" fill="#fff">Energy-sector TLS profiles</text>
+  <text x="80" y="370" font-family="Helvetica, Arial, sans-serif" font-size="66" font-weight="700" fill="#fb923c">for Rust</text>
+  <text x="80" y="460" font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#d6d3d1">BDEW AS4 · BSI TR-03116-3 · BSI TR-02102-2 · SM-PKI certificates</text>
+  <text x="80" y="540" font-family="Menlo, monospace" font-size="26" fill="#a8a29e">no_std · no dependencies · no panics · from the primary texts</text>
+</svg>

@@ -1,6 +1,6 @@
 # `cargo deny check`: licences, advisories and duplicate dependencies.
 #
-# The library has no dependencies (D-001). This file exists so that the first one
+# The library has no runtime dependencies. This file exists so that the first one
 # to arrive is checked rather than waved through.
 
 [graph]
@@ -14,6 +14,8 @@ yanked = "deny"
 version = 2
 allow = ["Apache-2.0", "MIT", "BSD-3-Clause", "ISC", "Unicode-3.0", "Zlib"]
 confidence-threshold = 0.9
+# The crate has no dependencies, so every allowance is unused until the first one arrives.
+unused-allowed-license = "allow"
 
 [bans]
 multiple-versions = "deny"

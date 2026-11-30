@@ -3,24 +3,24 @@ name = "utility-pki"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "TLS and certificate profiles for utility protocols (IEC 62351-3, BSI TR-03116-3, OCPP, EEBUS SHIP) as checkable data: one policy, many protocol stacks"
+description = "TLS and certificate profiles of the German energy sector (BDEW AS4, BSI TR-03116-3, BSI TR-02102-2) as Rust data: check sessions, SM-PKI certificates and OpenSSL configurations"
 homepage = "https://hupe1980.github.io/utility-pki/"
 documentation = "https://docs.rs/utility-pki"
 repository = "https://github.com/hupe1980/utility-pki"
 license = "MIT OR Apache-2.0"
-keywords = ["tls", "iec62351", "pki", "energy", "smart-meter"]
-categories = ["cryptography", "network-programming", "no-std"]
-include = ["/src", "/examples", "/README.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
+keywords = ["tls", "x509", "bdew", "as4", "smart-meter"]
+categories = ["cryptography", "network-programming", "no-std", "no-std::no-alloc", "parser-implementations"]
+include = ["/src", "/examples", "/tests", "/README.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE"]
 
-# No dependencies, on purpose (D-001). The profiles are data and the check is pure.
-# Adapters that turn a profile into a rustls configuration, or read a peer certificate,
-# come behind opt-in features (ROADMAP M2/M3).
+# No dependencies, with any feature: the profiles are data and the checks are pure.
 [dependencies]
 
 [features]
 default = ["std"]
 # `std` adds `std::error::Error` and nothing else.
 std = []
+# Certificate checks from DER (`x509` module). Adds no dependency and no allocator.
+x509 = []
 
 [package.metadata.docs.rs]
 all-features = true
@@ -32,6 +32,16 @@ codegen-units = 1
 panic = "abort"
 
 [[example]]
-name = "profiles"   # print every profile and check a session against each
+name = "openssl"    # print a profile as an openssl.cnf section
+path = "examples/openssl.rs"
+required-features = ["std"]
+
+[[example]]
+name = "certificate"   # check a DER certificate file against every profile
+path = "examples/certificate.rs"
+required-features = ["std", "x509"]
+
+[[example]]
+name = "profiles"   # print every profile and audit a rustls default configuration
 path = "examples/profiles.rs"
 required-features = ["std"]

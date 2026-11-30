@@ -1,66 +1,60 @@
-{#- The one page skeleton. Children override the head blocks; nothing else varies.
-    No JavaScript, no web fonts, no external requests: a documentation page that needs a
-    network round trip to be legible is a documentation page that is sometimes not. -#}
+{#- The page skeleton. Children override the head blocks and the content; nothing else varies.
+    No JavaScript, no web fonts, no external requests. -#}
+{%- set page_title = config.title ~ " — " ~ config.extra.tagline -%}
 <!DOCTYPE html>
 <html lang="{{ config.default_language }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>{% block head_title %}{{ config.title }} — utility TLS profiles in Rust{% endblock %}</title>
+<title>{% block head_title %}{{ page_title }}{% endblock %}</title>
 <meta name="description" content="{% block head_description %}{{ config.description }}{% endblock %}">
+<meta name="keywords" content="{{ config.extra.keywords }}">
+<meta name="author" content="{{ config.author }}">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{% block head_canonical %}{{ config.base_url }}/{% endblock %}">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
 
-{#- Open Graph and Twitter: what a shared link shows, which is most of what a reader sees
-    before deciding to open it. -#}
 <meta property="og:type" content="{% block head_og_type %}website{% endblock %}">
 <meta property="og:site_name" content="{{ config.title }}">
-<meta property="og:title" content="{% block head_og_title %}{{ config.title }}{% endblock %}">
+<meta property="og:title" content="{% block head_og_title %}{{ page_title }}{% endblock %}">
 <meta property="og:description" content="{% block head_og_description %}{{ config.description }}{% endblock %}">
 <meta property="og:url" content="{% block head_og_url %}{{ config.base_url }}/{% endblock %}">
-<meta property="og:locale" content="en">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="{% block head_tw_title %}{{ config.title }}{% endblock %}">
+<meta property="og:image" content="{{ get_url(path=config.extra.og_image) }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="utility-pki: energy-sector TLS profiles for Rust">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{% block head_tw_title %}{{ page_title }}{% endblock %}">
 <meta name="twitter:description" content="{% block head_tw_description %}{{ config.description }}{% endblock %}">
+<meta name="twitter:image" content="{{ get_url(path=config.extra.og_image) }}">
 
 <link rel="icon" href="{{ get_url(path='favicon.svg') }}" type="image/svg+xml">
-<link rel="stylesheet" href="{{ get_url(path='css/main.css') }}">
+<link rel="sitemap" type="application/xml" href="{{ get_url(path='sitemap.xml') }}">
+<link rel="stylesheet" href="{{ get_url(path='css/main.css', cachebust=true) }}">
 <link rel="stylesheet" href="{{ get_url(path='giallo-light.css') }}" media="(prefers-color-scheme: light)">
 <link rel="stylesheet" href="{{ get_url(path='giallo-dark.css') }}" media="(prefers-color-scheme: dark)">
 
-{#- Structured data. The landing page is a software project; every other page is
-    documentation about it, with a breadcrumb so a search result shows where it sits. -#}
-{% block structured_data %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareSourceCode",
-  "name": "{{ config.extra.crate_name }}",
-  "description": "{{ config.description }}",
-  "codeRepository": "{{ config.extra.repository }}",
-  "programmingLanguage": "Rust",
-  "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
-  "url": "{{ config.base_url }}/",
-  "keywords": "TLS, PKI, IEC 62351-3, BSI TR-03116-3, EEBUS SHIP, OCPP, IEEE 2030.5, OpenADR, Rust, no_std"
-}
-</script>
-{% endblock %}
+{% block structured_data %}{% endblock %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site">
-  <a class="brand" href="{{ get_url(path='@/_index.md') }}">
-    <span class="brand-mark" aria-hidden="true">⚡</span>
-    <span class="brand-name">{{ config.extra.crate_name }}</span>
-  </a>
-  <nav aria-label="Main">
-    <a href="{{ get_url(path='@/docs/_index.md') }}">Docs</a>
-    <a href="{{ config.extra.docs_rs }}">API</a>
-    <a href="{{ config.extra.crates_io }}">crates.io</a>
-    <a href="{{ config.extra.repository }}">GitHub</a>
-  </nav>
+  <div class="site-inner">
+    <a class="brand" href="{{ get_url(path='@/_index.md') }}" aria-label="{{ config.title }} home">
+      <img class="brand-mark" src="{{ get_url(path='favicon.svg') }}" alt="" width="24" height="24">
+      <span class="brand-name">{{ config.extra.crate_name }}</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="{{ get_url(path='@/docs/getting-started.md') }}">Get started</a>
+      <a href="{{ get_url(path='@/docs/_index.md') }}"{% if current_path and "/docs/" in current_path %} aria-current="true"{% endif %}>Docs</a>
+      <a href="{{ config.extra.docs_rs }}">API</a>
+      <a class="nav-gh" href="{{ config.extra.repository }}">GitHub</a>
+    </nav>
+  </div>
 </header>
 
 <main id="main">
@@ -68,12 +62,31 @@
 </main>
 
 <footer class="site">
-  <p>
-    <strong>{{ config.extra.crate_name }}</strong> — {{ config.extra.license }}.
-  </p>
-  <p class="muted">
-    Not affiliated with the IEC, the BSI, the BDEW or any standards body named here.
-  </p>
+  <div class="site-inner footer-grid">
+    <div>
+      <p class="footer-brand"><strong>{{ config.extra.crate_name }}</strong> · {{ config.extra.tagline }}</p>
+      <p class="muted">{{ config.extra.license }}. Not affiliated with the BSI, the BDEW, the
+        Bundesnetzagentur or the IEC. A passing check is evidence, not a certification.</p>
+    </div>
+    <nav aria-label="Documentation">
+      <h2>Documentation</h2>
+      {% set docs = get_section(path="docs/_index.md") %}
+      <ul>
+        {% for p in docs.pages %}<li><a href="{{ p.permalink }}">{{ p.title }}</a></li>{% endfor %}
+      </ul>
+    </nav>
+    <nav aria-label="Project">
+      <h2>Project</h2>
+      <ul>
+        <li><a href="{{ config.extra.repository }}">Source on GitHub</a></li>
+        <li><a href="{{ config.extra.docs_rs }}">API reference (docs.rs)</a></li>
+        <li><a href="{{ config.extra.crates_io }}">crates.io</a></li>
+        <li><a href="{{ config.extra.repository }}/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="{{ config.extra.repository }}/blob/main/THREAT_MODEL.md">Threat model</a></li>
+        <li><a href="{{ config.extra.repository }}/blob/main/SECURITY.md">Security policy</a></li>
+      </ul>
+    </nav>
+  </div>
 </footer>
 </body>
 </html>

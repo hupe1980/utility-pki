@@ -1,0 +1,22 @@
+[package]
+name = "utility-pki-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+utility-pki = { path = "..", features = ["x509"] }
+
+[[bin]]
+name = "certificate"
+path = "fuzz_targets/certificate.rs"
+test = false
+doc = false
+bench = false
+
+# Own workspace: the fuzz crate is never part of the library's build or package.
+[workspace]
